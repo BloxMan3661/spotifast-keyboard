@@ -4293,55 +4293,55 @@ msgstr "무손실"
 
 #: src/ui/settings.rs:1199
 msgid "Keyboard"
-msgstr ""
+msgstr "키보드"
 
 #: src/ui/settings.rs:1202
 msgid "Seek step"
-msgstr ""
+msgstr "탐색 간격"
 
 #: src/ui/settings.rs:1205
 msgid "How many seconds the Left and Right arrow keys move in the song."
-msgstr ""
+msgstr "왼쪽/오른쪽 화살표 키가 곡 안에서 몇 초 이동하는지."
 
 #: src/ui/settings.rs:1212
 msgid "Choose what Shift with the Left and Right arrow keys does. Ctrl or Cmd with Left and Right always plays the previous or next song."
-msgstr ""
+msgstr "Shift와 왼쪽/오른쪽 화살표 키가 무엇을 할지 선택하세요. Ctrl 또는 Cmd와 왼쪽/오른쪽은 항상 이전 곡이나 다음 곡을 재생합니다."
 
 #: src/ui/settings.rs:1219
 msgid "Choose what Shift with the Up and Down arrow keys does. First or last song in the playlist replaces the original selection shortcut; choosing Extend the song selection again restores it."
-msgstr ""
+msgstr "Shift와 위/아래 화살표 키가 무엇을 할지 선택하세요. 재생목록의 첫 곡 또는 마지막 곡은 원래 선택 단축키를 대체합니다. 곡 선택 확장을 다시 선택하면 복원됩니다."
 
 #: src/settings.rs:196
 msgid "Seek in the song"
-msgstr ""
+msgstr "곡 안에서 탐색"
 
 #: src/settings.rs:197
 msgid "Previous or next song"
-msgstr ""
+msgstr "이전 곡 또는 다음 곡"
 
 #: src/settings.rs:219
 msgid "Extend the song selection"
-msgstr ""
+msgstr "곡 선택 확장"
 
 #: src/settings.rs:220
 msgid "First or last song in the playlist"
-msgstr ""
+msgstr "재생목록의 첫 곡 또는 마지막 곡"
 
 #: src/ui/keys.rs:400
 msgid "Seek in the song, or previous or next song, as chosen in Settings > Keyboard"
-msgstr ""
+msgstr "설정 > 키보드에서 선택한 대로 곡 안에서 탐색하거나 이전/다음 곡"
 
 #: src/ui/keys.rs:432
 msgid "Song list: extend or shrink the selection, or first or last song in the playlist, as chosen in Settings > Keyboard"
-msgstr ""
+msgstr "곡 목록: 설정 > 키보드에서 선택한 대로 선택 확장/축소 또는 재생목록의 첫/마지막 곡"
 
 #: src/app.rs:11300 src/app.rs:11319
 msgid "No playlist, album, or Liked Songs context is playing"
-msgstr ""
+msgstr "재생목록, 앨범 또는 좋아요 표시한 곡이 재생 중이 아닙니다"
 
 #: src/app.rs:11313
 msgid "Spotifast does not know where this playlist ends yet"
-msgstr ""
+msgstr "Spotifast는 아직 이 재생목록이 어디서 끝나는지 모릅니다"
 
 #~ msgid "Otherwise it installs the next time Spotifast starts."
 #~ msgstr "지금 다시 시작하지 않으면 다음에 Spotifast를 시작할 때 설치됩니다."

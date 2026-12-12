@@ -4371,55 +4371,55 @@ msgstr "Verliesvrij"
 
 #: src/ui/settings.rs:1199
 msgid "Keyboard"
-msgstr ""
+msgstr "Toetsenbord"
 
 #: src/ui/settings.rs:1202
 msgid "Seek step"
-msgstr ""
+msgstr "Spronggrootte"
 
 #: src/ui/settings.rs:1205
 msgid "How many seconds the Left and Right arrow keys move in the song."
-msgstr ""
+msgstr "Hoeveel seconden de pijltjestoetsen links en rechts in het nummer verplaatsen."
 
 #: src/ui/settings.rs:1212
 msgid "Choose what Shift with the Left and Right arrow keys does. Ctrl or Cmd with Left and Right always plays the previous or next song."
-msgstr ""
+msgstr "Kies wat Shift met de pijltjestoetsen links en rechts doet. Ctrl of Cmd met links en rechts speelt altijd het vorige of volgende nummer."
 
 #: src/ui/settings.rs:1219
 msgid "Choose what Shift with the Up and Down arrow keys does. First or last song in the playlist replaces the original selection shortcut; choosing Extend the song selection again restores it."
-msgstr ""
+msgstr "Kies wat Shift met de pijltjestoetsen omhoog en omlaag doet. Eerste of laatste nummer in de afspeellijst vervangt de oorspronkelijke selectiesneltoets; opnieuw Nummerkeuze uitbreiden kiezen herstelt deze."
 
 #: src/settings.rs:196
 msgid "Seek in the song"
-msgstr ""
+msgstr "In het nummer springen"
 
 #: src/settings.rs:197
 msgid "Previous or next song"
-msgstr ""
+msgstr "Vorig of volgend nummer"
 
 #: src/settings.rs:219
 msgid "Extend the song selection"
-msgstr ""
+msgstr "Nummerkeuze uitbreiden"
 
 #: src/settings.rs:220
 msgid "First or last song in the playlist"
-msgstr ""
+msgstr "Eerste of laatste nummer in de afspeellijst"
 
 #: src/ui/keys.rs:400
 msgid "Seek in the song, or previous or next song, as chosen in Settings > Keyboard"
-msgstr ""
+msgstr "In het nummer springen, of vorig of volgend nummer, zoals gekozen in Instellingen > Toetsenbord"
 
 #: src/ui/keys.rs:432
 msgid "Song list: extend or shrink the selection, or first or last song in the playlist, as chosen in Settings > Keyboard"
-msgstr ""
+msgstr "Nummerlijst: keuze uitbreiden of verkleinen, of eerste of laatste nummer in de afspeellijst, zoals gekozen in Instellingen > Toetsenbord"
 
 #: src/app.rs:11300 src/app.rs:11319
 msgid "No playlist, album, or Liked Songs context is playing"
-msgstr ""
+msgstr "Er speelt geen afspeellijst, album of Gelikete nummers"
 
 #: src/app.rs:11313
 msgid "Spotifast does not know where this playlist ends yet"
-msgstr ""
+msgstr "Spotifast weet nog niet waar deze afspeellijst eindigt"
 
 #~ msgid "Otherwise it installs the next time Spotifast starts."
 #~ msgstr ""

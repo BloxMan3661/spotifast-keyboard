@@ -4392,55 +4392,55 @@ msgstr "Bezstratna"
 
 #: src/ui/settings.rs:1199
 msgid "Keyboard"
-msgstr ""
+msgstr "Klawiatura"
 
 #: src/ui/settings.rs:1202
 msgid "Seek step"
-msgstr ""
+msgstr "Krok przewijania"
 
 #: src/ui/settings.rs:1205
 msgid "How many seconds the Left and Right arrow keys move in the song."
-msgstr ""
+msgstr "O ile sekund strzałki w lewo i w prawo przesuwają utwór."
 
 #: src/ui/settings.rs:1212
 msgid "Choose what Shift with the Left and Right arrow keys does. Ctrl or Cmd with Left and Right always plays the previous or next song."
-msgstr ""
+msgstr "Wybierz, co robi Shift ze strzałkami w lewo i w prawo. Ctrl lub Cmd ze strzałkami w lewo i w prawo zawsze odtwarza poprzedni lub następny utwór."
 
 #: src/ui/settings.rs:1219
 msgid "Choose what Shift with the Up and Down arrow keys does. First or last song in the playlist replaces the original selection shortcut; choosing Extend the song selection again restores it."
-msgstr ""
+msgstr "Wybierz, co robi Shift ze strzałkami w górę i w dół. Pierwszy lub ostatni utwór na playliście zastępuje oryginalny skrót zaznaczania; ponowne wybranie Rozszerz zaznaczenie utworów przywraca go."
 
 #: src/settings.rs:196
 msgid "Seek in the song"
-msgstr ""
+msgstr "Przewijanie utworu"
 
 #: src/settings.rs:197
 msgid "Previous or next song"
-msgstr ""
+msgstr "Poprzedni lub następny utwór"
 
 #: src/settings.rs:219
 msgid "Extend the song selection"
-msgstr ""
+msgstr "Rozszerz zaznaczenie utworów"
 
 #: src/settings.rs:220
 msgid "First or last song in the playlist"
-msgstr ""
+msgstr "Pierwszy lub ostatni utwór na playliście"
 
 #: src/ui/keys.rs:400
 msgid "Seek in the song, or previous or next song, as chosen in Settings > Keyboard"
-msgstr ""
+msgstr "Przewijanie utworu albo poprzedni lub następny utwór, zgodnie z wyborem w Ustawienia > Klawiatura"
 
 #: src/ui/keys.rs:432
 msgid "Song list: extend or shrink the selection, or first or last song in the playlist, as chosen in Settings > Keyboard"
-msgstr ""
+msgstr "Lista utworów: rozszerz lub zmniejsz zaznaczenie albo pierwszy lub ostatni utwór na playliście, zgodnie z wyborem w Ustawienia > Klawiatura"
 
 #: src/app.rs:11300 src/app.rs:11319
 msgid "No playlist, album, or Liked Songs context is playing"
-msgstr ""
+msgstr "Nie odtwarza się żadna playlista, album ani Polubione utwory"
 
 #: src/app.rs:11313
 msgid "Spotifast does not know where this playlist ends yet"
-msgstr ""
+msgstr "Spotifast nie wie jeszcze, gdzie kończy się ta playlista"
 
 #~ msgid "Otherwise it installs the next time Spotifast starts."
 #~ msgstr ""
