@@ -7,6 +7,7 @@ use egui::{Key, Modifiers};
 use crate::app::App;
 use crate::i18n::{Locale, gettext, pgettext};
 use crate::model::{Action, Dialog, Page};
+use crate::settings::{ShiftLeftRightArrows, ShiftUpDownArrows};
 
 pub(super) const fn platform_shortcut<'a>(ctrl: &'a str, cmd: &'a str) -> &'a str {
     if cfg!(target_os = "macos") { cmd } else { ctrl }
@@ -43,6 +44,8 @@ pub fn handle(app: &mut App, ctx: &egui::Context) {
     // it did. Left and Right seek everywhere except on the player bar's
     // sliders, which adjust with them while focused, as they did before.
     let seek_step_ms = app.settings.seek_step_ms();
+    let shift_left_right = app.settings.shift_left_right_arrows;
+    let shift_up_down = app.settings.shift_up_down_arrows;
     let duration_ms = app.now_playing().map(|now| now.duration_ms).unwrap_or(0);
     let volume_arrows =
         ctx.memory(|memory| memory.focused().is_none()) && !egui::Popup::is_any_open(ctx);
@@ -158,16 +161,43 @@ pub fn handle(app: &mut App, ctx: &egui::Context) {
                 Key::Questionmark,
                 Action::ShowDialog(Dialog::Shortcuts),
             );
-            key(
-                Modifiers::SHIFT,
-                Key::ArrowLeft,
-                Action::SeekBy(-seek_step_ms),
-            );
-            key(
-                Modifiers::SHIFT,
-                Key::ArrowRight,
-                Action::SeekBy(seek_step_ms),
-            );
+            // Shift+Left/Right either seek, as they always have, or play
+            // the previous or next song, as chosen in Settings > Keyboard.
+            // Ctrl/Cmd+Left/Right above always play the previous or next.
+            match shift_left_right {
+                ShiftLeftRightArrows::Seek => {
+                    key(
+                        Modifiers::SHIFT,
+                        Key::ArrowLeft,
+                        Action::SeekBy(-seek_step_ms),
+                    );
+                    key(
+                        Modifiers::SHIFT,
+                        Key::ArrowRight,
+                        Action::SeekBy(seek_step_ms),
+                    );
+                }
+                ShiftLeftRightArrows::PreviousNext => {
+                    key(Modifiers::SHIFT, Key::ArrowLeft, Action::Previous);
+                    key(Modifiers::SHIFT, Key::ArrowRight, Action::Next);
+                }
+            }
+            // Shift+Up/Down either extend the song selection, which the
+            // list itself handles later, or jump to the first or last
+            // song of the playing playlist or context. Text fields and
+            // dialogs never reach here, so they keep Shift+arrows.
+            if shift_up_down == ShiftUpDownArrows::PlaylistEdges {
+                key(
+                    Modifiers::SHIFT,
+                    Key::ArrowUp,
+                    Action::PlayContextEdge { last: false },
+                );
+                key(
+                    Modifiers::SHIFT,
+                    Key::ArrowDown,
+                    Action::PlayContextEdge { last: true },
+                );
+            }
             // A focused player bar slider keeps the plain arrows for
             // itself; see `slider_focused` above.
             if !slider_focused {
@@ -365,7 +395,10 @@ pub fn shortcuts(locale: Locale) -> Vec<(Cow<'static, str>, Cow<'static, str>)> 
         ),
         (
             keys("Shift+←  /  Shift+→"),
-            gettext(locale, "Seek back or forward by the step in Settings"),
+            gettext(
+                locale,
+                "Seek in the song, or previous or next song, as chosen in Settings > Keyboard",
+            ),
         ),
         (
             keys(platform_shortcut("Ctrl+↑  /  Ctrl+↓", "Cmd+↑  /  Cmd+↓")),
@@ -394,7 +427,10 @@ pub fn shortcuts(locale: Locale) -> Vec<(Cow<'static, str>, Cow<'static, str>)> 
         (keys("Esc"), gettext(locale, "Lyrics: leave full screen")),
         (
             keys("Shift+↑  /  Shift+↓"),
-            gettext(locale, "Song list: extend or shrink the selection"),
+            gettext(
+                locale,
+                "Song list: extend or shrink the selection, or first or last song in the playlist, as chosen in Settings > Keyboard",
+            ),
         ),
         (
             keys("Shift+Q"),
@@ -637,6 +673,26 @@ mod tests {
         assert_eq!(frame(&mut app, &mut text, space), "[]");
         assert_eq!(text, "find this song ");
 
+        // Even with the Shift+arrow modes chosen in Settings > Keyboard,
+        // a focused text field keeps Shift+arrows for selecting text.
+        app.settings.shift_left_right_arrows = ShiftLeftRightArrows::PreviousNext;
+        app.settings.shift_up_down_arrows = ShiftUpDownArrows::PlaylistEdges;
+        caret_at(end);
+        for key in [
+            Key::ArrowLeft,
+            Key::ArrowRight,
+            Key::ArrowUp,
+            Key::ArrowDown,
+        ] {
+            assert_eq!(
+                frame(&mut app, &mut text, press(key, Modifiers::SHIFT)),
+                "[]",
+                "a focused text field keeps Shift+{key:?}"
+            );
+        }
+        app.settings.shift_left_right_arrows = ShiftLeftRightArrows::Seek;
+        app.settings.shift_up_down_arrows = ShiftUpDownArrows::ExtendSelection;
+
         // With nothing being typed into, the shortcuts are the app's again.
         ctx.memory_mut(|memory| memory.surrender_focus(field));
         frame(&mut app, &mut text, vec![]);
@@ -705,6 +761,20 @@ mod tests {
             "[]",
             "an open dialog blocks the like shortcut"
         );
+        app.settings.shift_left_right_arrows = ShiftLeftRightArrows::PreviousNext;
+        app.settings.shift_up_down_arrows = ShiftUpDownArrows::PlaylistEdges;
+        for key in [
+            Key::ArrowLeft,
+            Key::ArrowRight,
+            Key::ArrowUp,
+            Key::ArrowDown,
+        ] {
+            assert_eq!(
+                frame(&mut app, &mut text, press(key, Modifiers::SHIFT)),
+                "[]",
+                "an open dialog blocks Shift+{key:?}"
+            );
+        }
         app.dialog = None;
         app.backend.shutdown();
         let _ = std::fs::remove_dir_all(root);
@@ -799,6 +869,45 @@ mod tests {
             frame(&mut app, press(Key::ArrowRight, Modifiers::SHIFT)),
             format!("{:?}", [Action::SeekBy(15_000)])
         );
+
+        // Shift+Left/Right can instead play the previous or next song,
+        // as chosen in Settings > Keyboard.
+        app.settings.shift_left_right_arrows = ShiftLeftRightArrows::PreviousNext;
+        assert_eq!(
+            frame(&mut app, press(Key::ArrowLeft, Modifiers::SHIFT)),
+            format!("{:?}", [Action::Previous])
+        );
+        assert_eq!(
+            frame(&mut app, press(Key::ArrowRight, Modifiers::SHIFT)),
+            format!("{:?}", [Action::Next])
+        );
+        app.settings.shift_left_right_arrows = ShiftLeftRightArrows::Seek;
+        assert_eq!(
+            frame(&mut app, press(Key::ArrowRight, Modifiers::SHIFT)),
+            format!("{:?}", [Action::SeekBy(15_000)])
+        );
+
+        // Shift+Up/Down can instead jump to the first or last song of
+        // the playing playlist; by default they are left to the list's
+        // selection, so no action is emitted here.
+        app.settings.shift_up_down_arrows = ShiftUpDownArrows::PlaylistEdges;
+        assert_eq!(
+            frame(&mut app, press(Key::ArrowUp, Modifiers::SHIFT)),
+            format!("{:?}", [Action::PlayContextEdge { last: false }])
+        );
+        assert_eq!(
+            frame(&mut app, press(Key::ArrowDown, Modifiers::SHIFT)),
+            format!("{:?}", [Action::PlayContextEdge { last: true }])
+        );
+        app.settings.shift_up_down_arrows = ShiftUpDownArrows::ExtendSelection;
+        ctx.memory_mut(|memory| memory.request_focus(row));
+        frame(&mut app, vec![]);
+        assert_eq!(frame(&mut app, press(Key::ArrowUp, Modifiers::SHIFT)), "[]");
+        assert_eq!(
+            frame(&mut app, press(Key::ArrowDown, Modifiers::SHIFT)),
+            "[]"
+        );
+        ctx.memory_mut(|memory| memory.surrender_focus(row));
 
         // Number keys jump to that share of the song.
         let at = |tenths: u64| Action::Seek((u64::from(duration_ms) * tenths / 10) as u32);

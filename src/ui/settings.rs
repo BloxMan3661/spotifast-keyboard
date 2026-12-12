@@ -6,7 +6,9 @@ use crate::api::models::pick_image;
 use crate::app::App;
 use crate::i18n::{gettext, ngettext, pgettext};
 use crate::model::{Action, Dialog};
-use crate::settings::{LanguageChoice, ProxyMode, ThemeChoice};
+use crate::settings::{
+    LanguageChoice, ProxyMode, ShiftLeftRightArrows, ShiftUpDownArrows, ThemeChoice,
+};
 use crate::theme::{self, Icon, Palette};
 use crate::winamp::SkinKind;
 
@@ -847,13 +849,6 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         )
         .when(!cfg!(target_os = "macos")),
         RowText::new(start_with_computer.clone(), start_detail).when(start_available),
-        RowText::new(
-            gettext(locale, "Seek step"),
-            gettext(
-                locale,
-                "How many seconds the Left and Right arrow keys move in the song. Shift uses the same step.",
-            ),
-        ),
     ];
     for index in [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 12] {
         playback_rows[index].available &= built_in;
@@ -1180,22 +1175,6 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                     }
                 });
             });
-            filtered_row(ui, &palette, &needle, &playback, &playback_rows[16], |ui| {
-                let mut seconds = app.settings.seek_step_seconds.clamp(1, 60);
-                if setting_slider(
-                    ui,
-                    &palette,
-                    &mut seconds,
-                    1..=60,
-                    |slider| slider,
-                    |value| value.suffix(" s"),
-                )
-                .changed()
-                {
-                    app.settings.seek_step_seconds = seconds.clamp(1, 60);
-                    changed = true;
-                }
-            });
             ui.add_space(4.0);
             if built_in
                 && (playback_dirty
@@ -1214,6 +1193,128 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                     }
                 });
             }
+        });
+    }
+
+    let keyboard = gettext(locale, "Keyboard");
+    let keyboard_rows = [
+        RowText::new(
+            gettext(locale, "Seek step"),
+            gettext(
+                locale,
+                "How many seconds the Left and Right arrow keys move in the song.",
+            ),
+        ),
+        RowText::new(
+            "Shift+← / Shift+→",
+            gettext(
+                locale,
+                "Choose what Shift with the Left and Right arrow keys does. Ctrl or Cmd with Left and Right always plays the previous or next song.",
+            ),
+        ),
+        RowText::new(
+            "Shift+↑ / Shift+↓",
+            gettext(
+                locale,
+                "Choose what Shift with the Up and Down arrow keys does. First or last song in the playlist replaces the original selection shortcut; choosing Extend the song selection again restores it.",
+            ),
+        ),
+    ];
+    if section_matches(&needle, &keyboard, &keyboard_rows) {
+        any_visible = true;
+        section(ui, &palette, &keyboard, |ui| {
+            filtered_row(ui, &palette, &needle, &keyboard, &keyboard_rows[0], |ui| {
+                let mut seconds = app.settings.seek_step_seconds.clamp(1, 60);
+                if setting_slider(
+                    ui,
+                    &palette,
+                    &mut seconds,
+                    1..=60,
+                    |slider| slider,
+                    |value| value.suffix(" s"),
+                )
+                .changed()
+                {
+                    app.settings.seek_step_seconds = seconds.clamp(1, 60);
+                    changed = true;
+                }
+            });
+            filtered_row_sized(
+                ui,
+                &palette,
+                &needle,
+                &keyboard,
+                &keyboard_rows[1],
+                280.0,
+                |ui| {
+                    let selected = app.settings.shift_left_right_arrows.label(locale);
+                    let response = egui::ComboBox::from_id_salt("keyboard_shift_left_right")
+                        .selected_text(selected.as_ref())
+                        .width(260.0_f32.min(ui.available_width()))
+                        .show_ui(ui, |ui| {
+                            for choice in ShiftLeftRightArrows::ALL {
+                                if ui
+                                    .selectable_label(
+                                        app.settings.shift_left_right_arrows == choice,
+                                        choice.label(locale).as_ref(),
+                                    )
+                                    .clicked()
+                                    && app.settings.shift_left_right_arrows != choice
+                                {
+                                    app.settings.shift_left_right_arrows = choice;
+                                    changed = true;
+                                }
+                            }
+                        });
+                    response.response.widget_info(|| {
+                        let mut info = egui::WidgetInfo::labeled(
+                            egui::Role::ComboBox,
+                            ui.is_enabled(),
+                            "Shift+← / Shift+→",
+                        );
+                        info.current_text_value = Some(selected.to_string());
+                        info
+                    });
+                },
+            );
+            filtered_row_sized(
+                ui,
+                &palette,
+                &needle,
+                &keyboard,
+                &keyboard_rows[2],
+                280.0,
+                |ui| {
+                    let selected = app.settings.shift_up_down_arrows.label(locale);
+                    let response = egui::ComboBox::from_id_salt("keyboard_shift_up_down")
+                        .selected_text(selected.as_ref())
+                        .width(260.0_f32.min(ui.available_width()))
+                        .show_ui(ui, |ui| {
+                            for choice in ShiftUpDownArrows::ALL {
+                                if ui
+                                    .selectable_label(
+                                        app.settings.shift_up_down_arrows == choice,
+                                        choice.label(locale).as_ref(),
+                                    )
+                                    .clicked()
+                                    && app.settings.shift_up_down_arrows != choice
+                                {
+                                    app.settings.shift_up_down_arrows = choice;
+                                    changed = true;
+                                }
+                            }
+                        });
+                    response.response.widget_info(|| {
+                        let mut info = egui::WidgetInfo::labeled(
+                            egui::Role::ComboBox,
+                            ui.is_enabled(),
+                            "Shift+↑ / Shift+↓",
+                        );
+                        info.current_text_value = Some(selected.to_string());
+                        info
+                    });
+                },
+            );
         });
     }
 

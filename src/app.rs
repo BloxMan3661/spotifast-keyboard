@@ -11174,6 +11174,156 @@ impl App {
         }
     }
 
+    /// The play that starts at the first or last song of a playlist,
+    /// album or Liked Songs context. The first song is the context's real
+    /// start; the last needs a known length, from the library, a loaded
+    /// page's total, or rows loaded through the end. Without one there is
+    /// no honest last song to name, so this returns `None` rather than
+    /// guessing at the last row that happens to be loaded.
+    fn context_edge_request(&self, context_uri: &str, last: bool) -> Option<PlayRequest> {
+        let playlist_id = context_uri.strip_prefix("spotify:playlist:");
+        let album_id = context_uri.strip_prefix("spotify:album:");
+        let liked = context_uri.ends_with(":collection");
+        if playlist_id.is_none() && album_id.is_none() && !liked {
+            return None;
+        }
+        if !last {
+            let mut request = PlayRequest::context(context_uri.to_owned());
+            if let Some(id) = playlist_id {
+                (request.offset_uri, request.offset_position) = self.playlist_start(id);
+            } else {
+                request.offset_position = Some(0);
+            }
+            return Some(request);
+        }
+        let complete_loaded_len = |base_offset: u32, loaded: usize, next_offset: Option<u32>| {
+            (base_offset == 0 && next_offset.is_none() && loaded > 0).then_some(loaded as u32)
+        };
+        let len = self.context_len(context_uri).or_else(|| {
+            if let Some(id) = playlist_id {
+                let page = self.playlist_pages.get(id)?;
+                page.items.total.or_else(|| {
+                    complete_loaded_len(
+                        page.items.base_offset,
+                        page.items.items.len(),
+                        page.items.next_offset,
+                    )
+                })
+            } else if let Some(id) = album_id {
+                let page = self.album_pages.get(id)?;
+                page.tracks
+                    .total
+                    .or_else(|| page.album.get().and_then(|album| album.total_tracks))
+                    .or_else(|| {
+                        complete_loaded_len(
+                            page.tracks.base_offset,
+                            page.tracks.items.len(),
+                            page.tracks.next_offset,
+                        )
+                    })
+            } else {
+                let liked = &self.library.liked;
+                liked.total.or_else(|| {
+                    complete_loaded_len(liked.base_offset, liked.items.len(), liked.next_offset)
+                })
+            }
+        })?;
+        if len == 0 {
+            return None;
+        }
+        // When the loaded rows reach the end, start at the last one that
+        // can actually play, skipping a local or unavailable tail row.
+        let reaches_end =
+            |base_offset: u32, loaded: usize| base_offset.saturating_add(loaded as u32) >= len;
+        let last_playable = if let Some(id) = playlist_id {
+            self.playlist_pages.get(id).and_then(|page| {
+                reaches_end(page.items.base_offset, page.items.items.len()).then(|| {
+                    page.items
+                        .items
+                        .iter()
+                        .enumerate()
+                        .rev()
+                        .find_map(|(index, row)| {
+                            let item = row.playable()?;
+                            if row.is_local
+                                || item.uri().is_empty()
+                                || matches!(item, PlayableItem::Track(track)
+                                    if track.is_local || track.is_playable == Some(false))
+                            {
+                                return None;
+                            }
+                            Some(page.items.base_offset + index as u32)
+                        })
+                })?
+            })
+        } else if let Some(id) = album_id {
+            self.album_pages.get(id).and_then(|page| {
+                reaches_end(page.tracks.base_offset, page.tracks.items.len()).then(|| {
+                    page.tracks
+                        .items
+                        .iter()
+                        .enumerate()
+                        .rev()
+                        .find_map(|(index, track)| {
+                            (!track.uri.is_empty()
+                                && !track.is_local
+                                && track.is_playable != Some(false))
+                            .then_some(page.tracks.base_offset + index as u32)
+                        })
+                })?
+            })
+        } else {
+            let liked = &self.library.liked;
+            reaches_end(liked.base_offset, liked.items.len())
+                .then(|| {
+                    liked
+                        .items
+                        .iter()
+                        .enumerate()
+                        .rev()
+                        .find_map(|(index, item)| {
+                            (!item.track.uri.is_empty()).then_some(liked.base_offset + index as u32)
+                        })
+                })
+                .flatten()
+        };
+        Some(
+            PlayRequest::context(context_uri.to_owned())
+                .starting_at_index(last_playable.unwrap_or(len - 1)),
+        )
+    }
+
+    /// Play the first or last song of the playing playlist or context,
+    /// as Shift+Up/Down ask when that mode is chosen in Settings.
+    fn play_context_edge(&mut self, last: bool) {
+        let Some(context) = self.playing_context_uri() else {
+            self.toast(gettext(
+                self.locale,
+                "No playlist, album, or Liked Songs context is playing",
+            ));
+            return;
+        };
+        match self.context_edge_request(&context, last) {
+            Some(request) => self.play_request(request, false),
+            None if last
+                && (context.starts_with("spotify:playlist:")
+                    || context.starts_with("spotify:album:")
+                    || context.ends_with(":collection")) =>
+            {
+                self.toast(gettext(
+                    self.locale,
+                    "Spotifast does not know where this playlist ends yet",
+                ));
+            }
+            None => {
+                self.toast(gettext(
+                    self.locale,
+                    "No playlist, album, or Liked Songs context is playing",
+                ));
+            }
+        }
+    }
+
     /// With `shuffle_first`, shuffle is turned on before playback starts,
     /// in one ordered exchange: two independent requests race, and shuffle
     /// sometimes lost.
@@ -13533,6 +13683,7 @@ impl App {
                     Target::Remote(device_id) => self.remote(RemoteAction::Previous, device_id),
                 }
             }
+            Action::PlayContextEdge { last } => self.play_context_edge(last),
             Action::Seek(position_ms) => self.seek(position_ms),
             Action::SeekBy(offset) => {
                 if let Some(now) = self.now_playing() {
@@ -37023,6 +37174,103 @@ mod tests {
         let request = app.queued_play.as_ref().unwrap();
         assert_eq!(request.offset_uri, None);
         assert_eq!(request.offset_position, None);
+    }
+
+    /// Shift+Up/Down in playlist mode name the playing context's real
+    /// first song and, when its length is known, its last. A partly
+    /// loaded playlist with no known total has no honest last song.
+    #[test]
+    fn context_edges_name_the_first_and_last_songs() {
+        let mut app = headless_app();
+        app.playlist_pages.insert(
+            "playlist".into(),
+            PlaylistPage {
+                items: PagedList {
+                    items: vec![
+                        cached_playlist_row("spotify:track:first"),
+                        cached_playlist_row("spotify:track:middle"),
+                        cached_playlist_row("spotify:track:last"),
+                    ],
+                    total: Some(3),
+                    next_offset: None,
+                    ..Default::default()
+                },
+                ..Default::default()
+            },
+        );
+        let first = app
+            .context_edge_request("spotify:playlist:playlist", false)
+            .unwrap();
+        assert_eq!(first.offset_uri.as_deref(), Some("spotify:track:first"));
+        let last = app
+            .context_edge_request("spotify:playlist:playlist", true)
+            .unwrap();
+        assert_eq!(last.offset_position, Some(2));
+
+        // Only a prefix loaded and no total known: no invented end.
+        app.playlist_pages.insert(
+            "partial".into(),
+            PlaylistPage {
+                items: PagedList {
+                    items: vec![cached_playlist_row("spotify:track:first")],
+                    total: None,
+                    next_offset: Some(1),
+                    ..Default::default()
+                },
+                ..Default::default()
+            },
+        );
+        assert!(
+            app.context_edge_request("spotify:playlist:partial", true)
+                .is_none()
+        );
+
+        app.album_pages.insert(
+            "album".into(),
+            AlbumPage {
+                tracks: PagedList {
+                    items: vec![
+                        Track {
+                            uri: "spotify:track:one".into(),
+                            ..Default::default()
+                        },
+                        Track {
+                            uri: "spotify:track:two".into(),
+                            ..Default::default()
+                        },
+                    ],
+                    total: Some(2),
+                    next_offset: None,
+                    ..Default::default()
+                },
+                ..Default::default()
+            },
+        );
+        assert_eq!(
+            app.context_edge_request("spotify:album:album", false)
+                .unwrap()
+                .offset_position,
+            Some(0)
+        );
+        assert_eq!(
+            app.context_edge_request("spotify:album:album", true)
+                .unwrap()
+                .offset_position,
+            Some(1)
+        );
+
+        app.library.liked.total = Some(4);
+        assert_eq!(
+            app.context_edge_request("spotify:user:me:collection", true)
+                .unwrap()
+                .offset_position,
+            Some(3)
+        );
+        assert!(
+            app.context_edge_request("spotify:artist:someone", false)
+                .is_none()
+        );
+        app.backend.shutdown();
     }
 
     #[test]

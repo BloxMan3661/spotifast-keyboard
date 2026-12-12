@@ -4203,6 +4203,58 @@ msgstr "极高"
 msgid "Lossless"
 msgstr "无损"
 
+#: src/ui/settings.rs:1199
+msgid "Keyboard"
+msgstr ""
+
+#: src/ui/settings.rs:1202
+msgid "Seek step"
+msgstr ""
+
+#: src/ui/settings.rs:1205
+msgid "How many seconds the Left and Right arrow keys move in the song."
+msgstr ""
+
+#: src/ui/settings.rs:1212
+msgid "Choose what Shift with the Left and Right arrow keys does. Ctrl or Cmd with Left and Right always plays the previous or next song."
+msgstr ""
+
+#: src/ui/settings.rs:1219
+msgid "Choose what Shift with the Up and Down arrow keys does. First or last song in the playlist replaces the original selection shortcut; choosing Extend the song selection again restores it."
+msgstr ""
+
+#: src/settings.rs:196
+msgid "Seek in the song"
+msgstr ""
+
+#: src/settings.rs:197
+msgid "Previous or next song"
+msgstr ""
+
+#: src/settings.rs:219
+msgid "Extend the song selection"
+msgstr ""
+
+#: src/settings.rs:220
+msgid "First or last song in the playlist"
+msgstr ""
+
+#: src/ui/keys.rs:400
+msgid "Seek in the song, or previous or next song, as chosen in Settings > Keyboard"
+msgstr ""
+
+#: src/ui/keys.rs:432
+msgid "Song list: extend or shrink the selection, or first or last song in the playlist, as chosen in Settings > Keyboard"
+msgstr ""
+
+#: src/app.rs:11300 src/app.rs:11319
+msgid "No playlist, album, or Liked Songs context is playing"
+msgstr ""
+
+#: src/app.rs:11313
+msgid "Spotifast does not know where this playlist ends yet"
+msgstr ""
+
 #~ msgid "Otherwise it installs the next time Spotifast starts."
 #~ msgstr "否则会在下次启动 Spotifast 时安装。"
 

@@ -10,14 +10,16 @@ Spotifast es un cliente de Spotify nativo y rápido, escrito en Rust. Este fork 
 
 ## Qué cambió
 
-Todo el cambio está en 4 archivos, sobre el `main` de upstream en el commit `7a1ea40` (después de Spotifast 0.18.0):
+El cambio está sobre el `main` de upstream en el commit `7a1ea40` (después de Spotifast 0.18.0):
 
 - `src/ui/keys.rs` — los atajos nuevos.
-- `src/settings.rs` — el ajuste nuevo `seek_step_seconds`.
-- `src/ui/settings.rs` — el control deslizante "Seek step" en Configuración > Reproducción.
+- `src/settings.rs` — los ajustes nuevos de teclado.
+- `src/ui/settings.rs` — la sección **Teclado** en Configuración, debajo de Aplicación.
+- `src/model.rs` y `src/app.rs` — la acción de ir a la primera o última canción de la playlist.
+- `assets/i18n/` — los textos nuevos registrados para traducción, con traducción al español.
 - `docs/_guide/using-spotifast.md` — la guía actualizada con los atajos.
 
-Sin dependencias nuevas. Sin cambios en la interfaz salvo el ajuste nuevo.
+Sin dependencias nuevas.
 
 ### Atajos nuevos
 
@@ -26,13 +28,21 @@ Sin dependencias nuevas. Sin cambios en la interfaz salvo el ajuste nuevo.
 | `1`–`9` | Saltar al 10%–90% de la canción |
 | `0` | Saltar al inicio de la canción |
 | `←` / `→` | Retroceder / avanzar por el paso configurable |
-| `Shift` + `←` / `→` | Retroceder / avanzar por el mismo paso |
+| `Shift` + `←` / `→` | Elegible en Configuración > Teclado: retroceder / avanzar por el paso, o canción anterior / siguiente |
 | `↑` / `↓` | Subir / bajar el volumen ±5, solo cuando ningún control tiene el foco |
 | `Ctrl` + `↑` / `↓` | Subir / bajar el volumen ±5, siempre (en macOS, `Cmd`) |
+| `Shift` + `↑` / `↓` | Elegible en Configuración > Teclado: extender la selección de canciones, o ir a la primera / última canción de la playlist |
 
 ### El paso configurable
 
-En **Configuración > Reproducción** hay un ajuste nuevo, **"Seek step"** (paso de búsqueda): de **1 a 60 segundos**, **5 segundos por defecto**. Es lo que avanzan o retroceden `←` / `→` y `Shift` + `←` / `→`.
+En **Configuración > Teclado** está **"Paso de salto"**: de **1 a 60 segundos**, **5 segundos por defecto**. Es lo que avanzan o retroceden `←` / `→`, y también `Shift` + `←` / `→` si así lo eliges.
+
+En esa misma sección eliges qué hace Shift con las flechas, pensado para teclados sin controles de música, como un teclado 50%:
+
+- **Shift+← / Shift+→**: saltar dentro de la canción, o canción anterior / siguiente. `Ctrl` + `←` / `→` siempre cambia de canción. Al ir a la anterior, si la canción ya va avanzada primero se reinicia, como en Spotify.
+- **Shift+↑ / Shift+↓**: extender la selección de canciones, o ir a la primera / última canción de la playlist. Elegir los saltos de playlist reemplaza el atajo original de selección; volver a la selección lo restaura.
+
+Por defecto quedan los comportamientos originales.
 
 ### Cómo se comporta con el foco
 
@@ -45,6 +55,12 @@ Esto está hecho así a propósito, para no robarle teclas a lo que ya las usaba
 - Con un diálogo abierto, los atajos de búsqueda y números no actúan.
 
 ## Versiones
+
+### v0.4 — sección Teclado y Shift configurable
+
+Añade la sección **Teclado** en Configuración, mueve ahí el paso de salto, permite elegir si `Shift+←/→` salta dentro de la canción o cambia de canción, y si `Shift+↑/↓` extiende la selección o va a la primera/última canción de la playlist. Los textos nuevos llevan traducción al español.
+
+- Release: https://github.com/BloxMan3661/spotifast-keyboard/releases/tag/v0.4
 
 ### v0.3 — build completo sobre el main actual
 

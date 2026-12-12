@@ -282,7 +282,10 @@ arrows to move between whole rows in the displayed order. Rows scroll into
 view as you move; Enter plays the focused song. Tab still reaches artist
 links and each row's Like and More controls.
 Arrow navigation selects only the destination song. Hold `Shift` with up or
-down to extend or shrink the selection from its anchor. Press `Delete` to
+down to extend or shrink the selection from its anchor, unless
+**Settings > Keyboard** gives `Shift+↑` / `Shift+↓` the first-or-last-song
+job instead; choosing **Extend the song selection** there restores the
+original shortcut. Press `Delete` to
 remove selected songs from a playlist you can edit, just like **Remove from
 this playlist**. On macOS, both `Delete` and `Fn+Delete` work. Text fields,
 dialogs and open menus keep Delete from acting on the list.
@@ -301,8 +304,13 @@ The default local output smooths volume and mute changes over 30 ms. Explicit
 track changes and play/pause/stop use nominal 50 ms fades. Stopping can shorten
 the fade to the queued audio. Natural track transitions remain gapless.
 
-Left and right arrows seek back or forward by the step in Settings
-(Playback, Seek step; 5 seconds by default, 1 to 60 seconds). Up and
+Left and right arrows seek back or forward by the step in
+**Settings > Keyboard > Seek step** (5 seconds by default, 1 to 60
+seconds). That section also chooses what `Shift+←` / `Shift+→` do: seek
+in the song, as before, or play the previous or next song, which helps on
+keyboards without media keys. `Ctrl+←` / `Ctrl+→` (`Cmd` on macOS) always
+play the previous or next song; Previous restarts the song first when it
+has played for more than three seconds. Up and
 down arrows change the volume when nothing has focus; a focused song
 row, slider or other control keeps them, so up and down still move
 between song rows and a focused slider still adjusts with left and
@@ -327,7 +335,8 @@ Winamp skins do not yet have equivalent accessibility coverage.
 | `←` / `→` | Seek back or forward by the step in Settings |
 | `↑` / `↓` | Volume, when nothing has focus |
 | `Ctrl+←` / `Ctrl+→` | Previous or next |
-| `Shift+←` / `Shift+→` | Seek back or forward by the step in Settings |
+| `Shift+←` / `Shift+→` | Seek in the song, or previous or next song, as chosen in Settings > Keyboard |
+| `Shift+↑` / `Shift+↓` | Extend or shrink the song selection, or first or last song in the playlist, as chosen in Settings > Keyboard |
 | `Ctrl+↑` / `Ctrl+↓` | Volume |
 | `M` | Mute |
 | `B` | Like or unlike the playing song |

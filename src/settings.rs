@@ -176,6 +176,52 @@ impl ThemeChoice {
     }
 }
 
+/// What Shift with the Left and Right arrow keys does.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ShiftLeftRightArrows {
+    /// Seek within the song by the configured step, as before.
+    #[default]
+    Seek,
+    /// Play the previous or next song.
+    PreviousNext,
+}
+
+impl ShiftLeftRightArrows {
+    pub const ALL: [ShiftLeftRightArrows; 2] = [Self::Seek, Self::PreviousNext];
+
+    pub fn label(self, locale: crate::i18n::Locale) -> std::borrow::Cow<'static, str> {
+        use crate::i18n::gettext;
+        match self {
+            Self::Seek => gettext(locale, "Seek in the song"),
+            Self::PreviousNext => gettext(locale, "Previous or next song"),
+        }
+    }
+}
+
+/// What Shift with the Up and Down arrow keys does.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ShiftUpDownArrows {
+    /// Extend or shrink the song selection, as before.
+    #[default]
+    ExtendSelection,
+    /// Play the first or last song in the playing playlist or context.
+    PlaylistEdges,
+}
+
+impl ShiftUpDownArrows {
+    pub const ALL: [ShiftUpDownArrows; 2] = [Self::ExtendSelection, Self::PlaylistEdges];
+
+    pub fn label(self, locale: crate::i18n::Locale) -> std::borrow::Cow<'static, str> {
+        use crate::i18n::gettext;
+        match self {
+            Self::ExtendSelection => gettext(locale, "Extend the song selection"),
+            Self::PlaylistEdges => gettext(locale, "First or last song in the playlist"),
+        }
+    }
+}
+
 /// How outbound HTTP traffic reaches the network.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -331,6 +377,14 @@ pub struct Settings {
     /// Files without it, and values outside that range, use 5.
     #[serde(default = "default_seek_step_seconds")]
     pub seek_step_seconds: u32,
+    /// What Shift+Left and Shift+Right do. Files without it keep the
+    /// original seeking behaviour.
+    #[serde(default)]
+    pub shift_left_right_arrows: ShiftLeftRightArrows,
+    /// What Shift+Up and Shift+Down do. Files without it keep the
+    /// original selection behaviour.
+    #[serde(default)]
+    pub shift_up_down_arrows: ShiftUpDownArrows,
     /// Whether the library sidebar is visible.
     pub sidebar_visible: bool,
     /// The playing album's art docked large at the sidebar's bottom.
@@ -533,6 +587,8 @@ impl Default for Settings {
             visualizer_fps: crate::milkdrop::DEFAULT_FPS,
             volume: (u16::MAX as u32 * 70 / 100) as u16,
             seek_step_seconds: default_seek_step_seconds(),
+            shift_left_right_arrows: ShiftLeftRightArrows::default(),
+            shift_up_down_arrows: ShiftUpDownArrows::default(),
             sidebar_visible: true,
             art_expanded: false,
             sidebar_compact: false,
@@ -1211,6 +1267,42 @@ mod tests {
             assert_eq!(Settings::load(&path).seek_step_seconds, clamped);
             let _ = std::fs::remove_dir_all(&dir);
         }
+    }
+
+    /// The Shift+arrow choices keep the original shortcuts unless chosen:
+    /// an old file without the fields loads seeking and selection, and the
+    /// chosen modes round-trip by their snake_case names.
+    #[test]
+    fn shift_arrow_choices_default_to_the_original_shortcuts_and_round_trip() {
+        use super::{ShiftLeftRightArrows, ShiftUpDownArrows};
+        let old: Settings = serde_json::from_str("{}").unwrap();
+        assert_eq!(old.shift_left_right_arrows, ShiftLeftRightArrows::Seek);
+        assert_eq!(old.shift_up_down_arrows, ShiftUpDownArrows::ExtendSelection);
+        let chosen: Settings = serde_json::from_str(
+            r#"{"shift_left_right_arrows": "previous_next", "shift_up_down_arrows": "playlist_edges"}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            chosen.shift_left_right_arrows,
+            ShiftLeftRightArrows::PreviousNext
+        );
+        assert_eq!(
+            chosen.shift_up_down_arrows,
+            ShiftUpDownArrows::PlaylistEdges
+        );
+        let encoded = chosen.encode().unwrap();
+        let value: serde_json::Value = serde_json::from_str(&encoded).unwrap();
+        assert_eq!(value["shift_left_right_arrows"], "previous_next");
+        assert_eq!(value["shift_up_down_arrows"], "playlist_edges");
+        let restored: Settings = serde_json::from_str(&encoded).unwrap();
+        assert_eq!(
+            restored.shift_left_right_arrows,
+            ShiftLeftRightArrows::PreviousNext
+        );
+        assert_eq!(
+            restored.shift_up_down_arrows,
+            ShiftUpDownArrows::PlaylistEdges
+        );
     }
 
     /// Older files keep the Dock icon; hiding it survives a save (#837).

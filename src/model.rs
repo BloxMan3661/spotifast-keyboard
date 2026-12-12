@@ -1203,6 +1203,11 @@ pub enum Action {
     TogglePlay,
     Next,
     Previous,
+    /// Play the first song of the playing playlist or context, or its
+    /// last song when `last` is set.
+    PlayContextEdge {
+        last: bool,
+    },
     Seek(u32),
     SeekBy(i64),
     SetVolume(u8),
