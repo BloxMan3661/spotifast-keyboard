@@ -61,6 +61,8 @@ Esto está hecho así a propósito, para no robarle teclas a lo que ya las usaba
 Añade la sección **Teclado** en Configuración, mueve ahí el paso de salto, permite elegir si `Shift+←/→` salta dentro de la canción o cambia de canción, y si `Shift+↑/↓` extiende la selección o va a la primera/última canción de la playlist. Los textos nuevos llevan traducción al español.
 
 - Release: https://github.com/BloxMan3661/spotifast-keyboard/releases/tag/v0.4
+- `spotifast.exe`, 39,4 MB
+- SHA-256: `6c463212516c801a7a6f9b898647b5d4b59d88b1aef049ac09d0fca21a50f434`
 
 ### v0.3 — build completo sobre el main actual
 
