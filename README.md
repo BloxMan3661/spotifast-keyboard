@@ -56,6 +56,14 @@ Esto está hecho así a propósito, para no robarle teclas a lo que ya las usaba
 
 ## Versiones
 
+### v0.4.1 — textos de Teclado traducidos a todos los idiomas
+
+Corrige que los textos nuevos de la sección Teclado solo estaban traducidos al español: ahora están en los 16 idiomas del proyecto y el CI quedó verde.
+
+- Release: https://github.com/BloxMan3661/spotifast-keyboard/releases/tag/v0.4.1
+- `spotifast.exe`, 39,4 MB
+- SHA-256: `da2411f41e7acf63422306d7025ae9d3eca760cfaa8d7b14900f817050a51838`
+
 ### v0.4 — sección Teclado y Shift configurable
 
 Añade la sección **Teclado** en Configuración, mueve ahí el paso de salto, permite elegir si `Shift+←/→` salta dentro de la canción o cambia de canción, y si `Shift+↑/↓` extiende la selección o va a la primera/última canción de la playlist. Los textos nuevos llevan traducción al español.
