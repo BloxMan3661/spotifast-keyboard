@@ -10,13 +10,13 @@ Spotifast es un cliente de Spotify nativo y rápido, escrito en Rust. Este fork 
 
 ## Qué cambió
 
-El cambio está sobre el `main` de upstream en el commit `7a1ea40` (después de Spotifast 0.18.0):
+El cambio está sobre Spotifast v0.19.0 de upstream, commit `1ae9b88`:
 
 - `src/ui/keys.rs` — los atajos nuevos.
 - `src/settings.rs` — los ajustes nuevos de teclado.
 - `src/ui/settings.rs` — la sección **Teclado** en Configuración, debajo de Aplicación.
 - `src/model.rs` y `src/app.rs` — la acción de ir a la primera o última canción de la playlist.
-- `assets/i18n/` — los textos nuevos registrados para traducción, con traducción al español.
+- `assets/i18n/` — los textos nuevos registrados para traducción, con traducción a los 18 idiomas del proyecto.
 - `docs/_guide/using-spotifast.md` — la guía actualizada con los atajos.
 
 Sin dependencias nuevas.
