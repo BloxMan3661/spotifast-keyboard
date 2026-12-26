@@ -17,13 +17,13 @@ jobs:
       - name: Clonar el repo (ya trae el parche aplicado)
         uses: actions/checkout@v6
 
-      - name: Restaurar archivos binarios desde upstream (base 7a1ea40)
+      - name: Restaurar archivos binarios desde upstream (base v0.19.0 (1ae9b88))
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Invoke-WebRequest -Uri 'https://codeload.github.com/crmne/spotifast/tar.gz/7a1ea4083723e237a96d580bd89741eef745c67a' -OutFile "$env:TEMP\upstream.tar.gz"
+          Invoke-WebRequest -Uri 'https://codeload.github.com/crmne/spotifast/tar.gz/1ae9b885c04631aafaa3009867d90456f141658a' -OutFile "$env:TEMP\upstream.tar.gz"
           tar -xzf "$env:TEMP\upstream.tar.gz" -C $env:TEMP
-          $up = "$env:TEMP\spotifast-7a1ea4083723e237a96d580bd89741eef745c67a"
+          $up = "$env:TEMP\spotifast-1ae9b885c04631aafaa3009867d90456f141658a"
           $binaries = @(
             'assets\fonts\NotoEmoji.ttf',
             'assets\cast\cast-root-ca.der',
