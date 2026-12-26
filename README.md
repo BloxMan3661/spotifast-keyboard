@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/spotifast-keyboard-logo.png" alt="Spotifast Keyboard" width="320"></p>
+
 # Spotifast con controles de teclado
 
 **Aviso: este fork fue hecho 100% con IA.**
